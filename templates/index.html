@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+    /* 高级感全局背景与字体 */
+    body { background-color: #F8FAFC; font-family: 'Inter', system-ui, sans-serif; }
+    .section-block { display: none; } .active { display: block; }
+    .animate-up { animation: fadeInUp 0.5s ease-out; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* 统一美化输入框组件 */
+    .input-vibe { @apply w-full p-4 bg-slate-100/50 border border-slate-200 rounded-2xl outline-none focus:bg-white focus:ring-4 ring-indigo-50 focus:border-indigo-400 transition-all duration-300; }
+
+    /* 全局背景色建议改深一点点以衬托卡片 */
+    body { background-color: #F1F5F9; }
+
+    /* 优化输入框的高级感 */
+    .input-vibe {
+        @apply w-full p-5 bg-slate-50 border border-slate-100 rounded-[1.5rem] outline-none
+               focus:bg-white focus:ring-8 ring-indigo-500/5 focus:border-indigo-400
+               transition-all duration-500 placeholder:text-slate-300 text-slate-700 font-medium;
+    }
+
+    /* 文字渐变 Logo 效果 */
+    .logo-gradient {
+        @apply bg-gradient-to-r from-indigo-600 to-blue-500 bg-clip-text text-transparent;
+    }
+
+    /* 统一美化卡片组件 */
+    .card-vibe { @apply bg-white p-8 rounded-[3rem] shadow-xl shadow-slate-200/50 border border-white hover:shadow-2xl hover:-translate-y-1 transition-all duration-500; }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-900 font-sans min-h-screen pb-20">
+
+    <nav class="p-4 bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-50 border-b">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <h1 class="text-3xl font-black text-indigo-600 tracking-tighter cursor-pointer" onclick="location.reload()">Edu</h1>
+            <div id="nav-guest"><button onclick="showSection('auth-page')" class="text-sm font-bold bg-indigo-600 text-white px-5 py-2 rounded-full shadow-lg">账号登录</button></div>
+            <div id="nav-user" class="hidden flex gap-8 items-center font-bold">
+                <button onclick="showSection('tutor-reg')" class="tutor-only hidden hover:text-indigo-600 transition">我的简历📄</button>
+                <button onclick="showSection('job-board')" class="tutor-only hidden hover:text-indigo-600 transition text-indigo-500 font-black">寻找单子🔥</button>
+                <button onclick="showSection('parent-reg')" class="parent-only hidden text-orange-500 transition">发布需求</button>
+                <button onclick="showSection('my-orders')" class="parent-only hidden text-slate-500 transition">管理发单</button>
+                <button onclick="showSection('parent-search')" class="parent-only hidden text-indigo-600 underline decoration-4 underline-offset-8">在线选老师🌟</button>
+                <button onclick="logout()" class="text-xs text-red-400 font-bold ml-4">退出</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-2xl mx-auto mt-8 p-4">
+
+        <!-- 1. 登录注册页面 (邮箱登录逻辑) -->
+            <section id="auth-page" class="section-block active animate-in max-w-5xl mx-auto">
+    <!-- 大卡片容器：溢出隐藏以实现左侧图片圆角 -->
+    <div class="bg-white rounded-[3.5rem] shadow-2xl shadow-indigo-100/50 overflow-hidden flex flex-col md:flex-row border border-white">
+
+        <!-- 左侧插图区 (电脑端显示) -->
+        <div class="hidden md:flex md:w-1/2 bg-indigo-600 relative overflow-hidden p-12 flex-col justify-between text-white">
+            <!-- 装饰性光圈 -->
+            <div class="absolute -top-20 -left-20 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+            <div class="absolute bottom-0 right-0 w-80 h-80 bg-blue-400/20 rounded-full blur-2xl"></div>
+
+            <div class="relative z-10">
+                <div class="text-3xl font-black tracking-tighter mb-2">Edu</div>
+                <div class="h-1 w-10 bg-white rounded-full"></div>
+            </div>
+
+            <div class="relative z-10">
+                <h2 class="text-4xl font-[1000] leading-tight tracking-tight mb-6">
+                    遇见最合适的<br/>
+                    学霸老师
+                </h2>
+                <p class="text-indigo-100 text-sm font-medium leading-relaxed opacity-80">
+                    为杭州学子打造的优质家教平台，<br/>
+                    连接 2000+ 来自浙大，杭电的学长学姐。
+                </p>
+            </div>
+
+            <!-- 这里的插图使用高品质图片地址 -->
+            <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                 class="absolute inset-0 w-full h-full object-cover opacity-40 mix-blend-overlay" alt="Education">
+        </div>
+
+        <!-- 右侧表单区 -->
+        <div class="w-full md:w-1/2 p-8 md:p-16 flex flex-col justify-center">
+            <div class="mb-10">
+                <h2 id="auth-title" class="text-4xl font-[1000] text-slate-800 tracking-tighter">欢迎回来</h2>
+                <p class="text-slate-400 text-xs mt-2 font-bold uppercase tracking-widest">Welcome</p>
+            </div>
+
+            <div class="space-y-6">
+                <!-- 账号输入 -->
+                <div class="relative">
+                    <label class="absolute -top-2.5 left-5 bg-white px-2 text-[10px] font-black text-indigo-400 uppercase tracking-tighter">账号邮箱</label>
+                    <input id="auth-email" type="email" placeholder="you@example.com" class="input-vibe">
+                </div>
+
+                <!-- 密码输入 -->
+                <div class="relative">
+                    <label class="absolute -top-2.5 left-5 bg-white px-2 text-[10px] font-black text-indigo-400 uppercase tracking-tighter">访问密码</label>
+                    <input id="auth-pass" type="password" placeholder="请输入密码" class="input-vibe">
+                </div>
+
+                <!-- 验证码与角色区 (auth-expand) -->
+                <div id="auth-expand" class="hidden space-y-6 animate-in">
+                    <!-- 1. 将 flex 改为 flex-col (纵向排列) -->
+<!-- 2. 将 gap-2 改为 gap-4 (增加上下间距) -->
+                      <div class="flex flex-col gap-4">
+                        <div class="relative w-full">
+                            <!-- 3. 为按钮增加 w-full 让它和输入框一样宽 -->
+                          <!-- 4. 增加 py-3 增加按钮高度，看起来更协调 -->
+                          <button id="code-btn" onclick="sendCode()" class="w-full py-3 bg-indigo-50 text-indigo-600 rounded-2xl text-xs font-black hover:bg-indigo-100 active:scale-95 transition-all">
+                           发送验证码
+                          </button>
+
+
+                          <label class="absolute -top-2.5 left-5 bg-white px-2 text-[10px] font-black text-indigo-600 uppercase tracking-tighter"></label>
+                           <!-- 去掉了之前的 flex-1，确保输入框宽度撑满 -->
+                           <input id="auth-code" type="text" placeholder="请输入验证码" class="input-vibe text-center tracking-[0.5em] font-bold">
+                        </div>
+                      </div>
+
+                    <!-- 角色选择切换器 -->
+                    <div id="role-box" class="flex gap-2 p-1.5 bg-slate-100 rounded-2xl">
+                        <label class="flex-1">
+                            <input type="radio" name="role" value="tutor" checked class="hidden peer">
+                            <div class="py-3 text-center rounded-xl cursor-pointer peer-checked:bg-white peer-checked:text-indigo-600 peer-checked:shadow-sm text-slate-400 text-xs font-black transition-all">
+                                我是老师
+                            </div>
+                        </label>
+                        <label class="flex-1">
+                            <input type="radio" name="role" value="parent" class="hidden peer">
+                            <div class="py-3 text-center rounded-xl cursor-pointer peer-checked:bg-white peer-checked:text-orange-500 peer-checked:shadow-sm text-slate-400 text-xs font-black transition-all">
+                                我是家长
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 主操作按钮 -->
+                <button id="auth-btn" onclick="handleAuth()"
+                        class="w-full bg-slate-900 text-white p-5 rounded-[2rem] font-black text-lg shadow-2xl shadow-slate-200 hover:bg-indigo-600 active:scale-95 transition-all mt-4">
+                    立即登录
+                </button>
+
+                <!-- 底部辅助链接 -->
+                <div class="flex flex-col gap-3 items-center mt-10 text-xs font-bold">
+                    <button onclick="changeMode('signup')" id="to-signup" class="text-slate-400 hover:text-indigo-600 transition-colors">新用户？<span class="text-indigo-600 underline underline-offset-4">立即注册加入</span></button>
+                    <button onclick="changeMode('reset')" id="to-reset" class="text-slate-400 hover:text-red-400 transition-colors">忘记密码？点此重置</button>
+                    <button onclick="changeMode('login')" id="to-login" class="hidden text-indigo-600 bg-indigo-50 px-4 py-2 rounded-xl">已拥有账号？返回登录</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+        <!-- 2. 教员简历同步与管理 -->
+        <section id="tutor-reg" class="section-block bg-white p-8 rounded-[2.5rem] border animate-in shadow-xl">
+            <div class="flex justify-between items-center mb-6"><h3 class="text-2xl font-black text-indigo-600 italic">简历发布中心</h3><span id="tutor-status-tag" class="hidden text-[10px] font-bold bg-green-100 text-green-600 px-2 py-1 rounded">已同步云端</span></div>
+            <div class="grid gap-4">
+                <div class="grid grid-cols-2 gap-4"><input id="t-name" type="text" placeholder="姓名" class="p-4 bg-slate-50 rounded-xl border"><input id="t-age" type="number" placeholder="年龄" class="p-4 bg-slate-50 rounded-xl border"></div>
+                <div class="grid grid-cols-2 gap-4"><input id="t-school" type="text" placeholder="大学" class="p-4 bg-slate-50 rounded-xl border"><select id="t-degree" class="p-4 bg-slate-50 rounded-xl border"><option>本科</option><option>硕士</option><option>博士</option></select></div>
+                <input id="t-major" type="text" placeholder="专业" class="p-4 bg-slate-50 rounded-xl border">
+                <input id="t-subject" type="text" placeholder="擅长学科" class="p-4 bg-slate-50 rounded-xl border">
+                <input id="t-salary" type="text" placeholder="期望报酬 (例: 100/h)" class="p-4 bg-slate-50 rounded-xl border border-indigo-200">
+                <input id="t-contact" type="text" placeholder="家长可见的微信号" class="p-4 bg-slate-50 rounded-xl border">
+                <textarea id="t-intro" placeholder="个人优势描述..." class="p-4 bg-slate-50 rounded-xl border h-32"></textarea>
+                <button onclick="saveTutor()" class="bg-indigo-600 text-white p-5 rounded-2xl font-black shadow-lg">更新发布简历</button>
+            </div>
+        </section>
+
+        <!-- 3. 家长发布需求 -->
+        <section id="parent-reg" class="section-block animate-up">
+    <!-- 外层大卡片：增加阴影和圆角 -->
+    <div class="bg-white rounded-[3.5rem] shadow-2xl shadow-slate-200/60 overflow-hidden border border-slate-50">
+
+        <!-- 装饰性的顶部条 -->
+        <div class="h-4 bg-gradient-to-r from-orange-400 to-orange-600"></div>
+
+        <div class="p-10 md:p-16">
+            <div class="text-center mb-12">
+                <h3 id="parent-form-title" class="text-4xl font-[1000] text-slate-800 tracking-tighter">发布您的家教需求</h3>
+                <p class="text-slate-400 text-sm mt-3 font-medium">EDU-VIBE · 大学生优质家教</p>
+            </div>
+
+            <input type="hidden" id="p-id">
+
+            <div class="space-y-10">
+                <!-- 第一组：学生档案（左右并排） -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-8 h-8 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center text-xs font-black">01</span>
+                        <h4 class="font-black text-slate-700 uppercase tracking-widest text-xs">学生基本档案</h4>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="relative">
+                            <label class="absolute -top-2.5 left-5 bg-white px-2 text-[10px] font-black text-orange-400 uppercase tracking-tighter">学生年龄</label>
+                            <input id="p-age" type="number" placeholder="如 15" class="w-full p-5 bg-slate-50/50 border border-slate-200 rounded-2xl outline-none focus:bg-white focus:border-orange-400 focus:ring-4 ring-orange-50 transition-all">
+                        </div>
+                        <div class="relative">
+                            <label class="absolute -top-2.5 left-5 bg-white px-2 text-[10px] font-black text-orange-400 uppercase tracking-tighter">当前年级</label>
+                            <input id="p-grade" type="text" placeholder="如 初二" class="w-full p-5 bg-slate-50/50 border border-slate-200 rounded-2xl outline-none focus:bg-white focus:border-orange-400 focus:ring-4 ring-orange-50 transition-all">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第二组：辅导安排（左右并排） -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-8 h-8 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center text-xs font-black">02</span>
+                        <h4 class="font-black text-slate-700 uppercase tracking-widest text-xs">辅导科目与时间</h4>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="relative">
+                            <label class="absolute -top-2.5 left-5 bg-white px-2 text-[10px] font-black text-indigo-400 uppercase tracking-tighter">需求科目</label>
+                            <input id="p-subject" type="text" placeholder="数学 / 英语 / 钢琴..." class="w-full p-5 bg-slate-50/50 border border-slate-200 rounded-2xl outline-none focus:bg-white focus:border-indigo-400 focus:ring-4 ring-indigo-50 transition-all">
+                        </div>
+                        <div class="relative">
+                            <label class="absolute -top-2.5 left-5 bg-white px-2 text-[10px] font-black text-indigo-400 uppercase tracking-tighter">授课时间</label>
+                            <input id="p-time" type="text" placeholder="例: 一周两次, 周末晚" class="w-full p-5 bg-slate-50/50 border border-slate-200 rounded-2xl outline-none focus:bg-white focus:border-indigo-400 focus:ring-4 ring-indigo-50 transition-all">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第三组：联系与详情（左右并排 + 下方大文本框） -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-8 h-8 bg-slate-200 text-slate-600 rounded-full flex items-center justify-center text-xs font-black">03</span>
+                        <h4 class="font-black text-slate-700 uppercase tracking-widest text-xs">居住地区与联系方式</h4>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div class="relative">
+                            <label class="absolute -top-2.5 left-5 bg-white px-2 text-[10px] font-black text-slate-400 uppercase tracking-tighter">上门地区</label>
+                            <input id="p-region" type="text" placeholder="例: 西湖区某小区" class="w-full p-5 bg-slate-50/50 border border-slate-200 rounded-2xl outline-none focus:bg-white focus:border-slate-400 focus:ring-4 ring-slate-100 transition-all">
+                        </div>
+                        <div class="relative">
+                            <label class="absolute -top-2.5 left-5 bg-white px-2 text-[10px] font-black text-slate-400 uppercase tracking-tighter">联系微信/电话</label>
+                            <input id="p-contact" type="text" placeholder="仅登录后的教员可见" class="w-full p-5 bg-slate-50/50 border border-slate-200 rounded-2xl outline-none focus:bg-white focus:border-slate-400 focus:ring-4 ring-slate-100 transition-all">
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <label class="absolute -top-2.5 left-5 bg-white px-2 text-[10px] font-black text-slate-400 uppercase tracking-tighter">详细情况与老师要求</label>
+                        <textarea id="p-situation" placeholder="例: 孩子数学基础薄弱, 性格内向。要求：必须是浙大背景的学姐, 有亲和力..." class="w-full p-6 bg-slate-50/50 border border-slate-200 rounded-[2rem] outline-none focus:bg-white focus:border-orange-400 focus:ring-4 ring-orange-50 transition-all h-40"></textarea>
+                    </div>
+                </div>
+
+                <!-- 提交按钮 -->
+                <button onclick="saveJob()" class="w-full bg-orange-500 text-white p-6 rounded-[2.5rem] font-[1000] text-xl shadow-2xl shadow-orange-200 hover:bg-orange-600 hover:-translate-y-1 active:scale-95 transition-all duration-300">
+                    立即发布
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+        <!-- 展示容器 -->
+        <section id="my-orders" class="section-block animate-in"><h2 class="text-2xl font-black mb-6 tracking-tight">管理发单 📁</h2><div id="my-job-list" class="space-y-6"></div></section>
+        <section id="job-board" class="section-block animate-in"><h2 class="text-3xl font-black italic mb-8 text-center">需求大厅 🔥</h2><div id="job-list" class="space-y-6"></div></section>
+        <section id="parent-search" class="section-block animate-in"><h2 class="text-3xl font-black mb-10 text-center text-indigo-600">校园名师榜 🌟</h2><div id="tutor-results" class="grid gap-10"></div></section>
+
+    </main>
+
+    <script>
+        // --- 核心变量：状态管理 ---
+let currentAuthMode = 'login'; // 默认是登录模式
+
+window.onload = async () => {
+    const res = await fetch(`/api/me?t=${Date.now()}`);
+    const data = await res.json();
+    if(data.logged_in) updateUI(data);
+};
+
+// 1. 模式切换：点击“点击注册”时必须触发这个
+function changeMode(mode) {
+    currentAuthMode = mode;
+    console.log("当前模式已切换为:", currentAuthMode);
+
+    const titleMap = { login: "账户登录", signup: "注册账户", reset: "找回密码" };
+    const btnMap = { login: "立即登录", signup: "立即注册", reset: "确认重置" };
+
+    document.getElementById('auth-title').innerText = titleMap[mode];
+    document.getElementById('auth-btn').innerText = btnMap[mode];
+    // 根据模式动态修改密码框的提示文字
+    document.getElementById('auth-pass').placeholder = (mode === 'reset') ? "请输入新密码" : "请输入密码";
+
+    // 显隐逻辑
+    const expand = document.getElementById('auth-expand');
+    if (expand) expand.style.display = (mode === 'login') ? 'none' : 'block';
+
+    const roleBox = document.getElementById('role-box');
+    if (roleBox) roleBox.style.display = (mode === 'signup') ? 'flex' : 'none';
+
+    // 链接显隐
+    document.getElementById('to-login').classList.toggle('hidden', mode === 'login');
+    document.getElementById('to-signup').classList.toggle('hidden', mode !== 'login');
+    document.getElementById('to-reset').classList.toggle('hidden', mode !== 'login');
+}
+
+// 2. 发送验证码
+async function sendCode() {
+    const email = document.getElementById('auth-email').value;
+    if(!email || !email.includes('@')) return alert("请输入有效邮箱！");
+
+    const btn = document.getElementById('code-btn');
+    btn.disabled = true;
+    btn.innerText = "发送中...";
+
+    const res = await fetch('/api/send_code', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ email: email, type: currentAuthMode === 'reset' ? '重置' : '注册' })
+    });
+    const data = await res.json();
+    if(data.status === 'success') {
+        alert("验证码已发往邮箱！");
+        let count = 60;
+        const timer = setInterval(() => {
+            count--; btn.innerText = count + "s";
+            if(count <= 0) { clearInterval(timer); btn.disabled = false; btn.innerText = "获取验证码"; }
+        }, 1000);
+    } else {
+        alert(data.message);
+        btn.disabled = false;
+        btn.innerText = "重新获取";
+    }
+}
+
+// 3. 统一认证提交（修复重点）
+async function handleAuth() {
+    const email = document.getElementById('auth-email').value;
+    const password = document.getElementById('auth-pass').value;
+    const code = document.getElementById('auth-code').value;
+    const role = document.querySelector('input[name="role"]:checked')?.value;
+
+    if(!email || !password) return alert("请完整填写账号和密码");
+
+    // 根据 currentAuthMode 动态选择 API 路径
+    let apiPath = '/api/login';
+    if (currentAuthMode === 'signup') apiPath = '/api/signup';
+    if (currentAuthMode === 'reset') apiPath = '/api/reset_password';
+
+    console.log("正在请求接口:", apiPath);
+
+    const res = await fetch(apiPath, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ email, password, role, code })
+    });
+
+    const data = await res.json();
+
+    if(data.status === 'success') {
+        if(currentAuthMode === 'login') {
+            location.reload();
+        } else {
+            alert("操作成功，请使用新密码登录！");
+            changeMode('login'); // 自动切回登录状态
+        }
+    } else {
+        alert(data.message); // 这里会弹出后端返回的具体的错误原因
+    }
+}
+
+// 4. 其他基础功能保持不变...
+async function logout() { await fetch('/api/logout'); location.reload(); }
+function updateUI(user) {
+    document.getElementById('auth-page').style.display='none';
+    document.getElementById('nav-user').classList.remove('hidden');
+    document.getElementById('nav-guest').style.display='none';
+    document.querySelectorAll('.tutor-only').forEach(el=>el.style.display=user.role==='tutor'?'block':'none');
+    document.querySelectorAll('.parent-only').forEach(el=>el.style.display=user.role==='parent'?'block':'none');
+    showSection(user.role==='parent'?'parent-search':'job-board');
+}
+function showSection(id) {
+    document.querySelectorAll('.section-block').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if(id==='tutor-reg') loadMyTutorInfo();
+    if(id==='job-board') loadJobs();
+    if(id==='my-orders') loadMyJobs();
+    if(id==='parent-search') searchTutors();
+}
+ function updateUI(user) {
+            document.getElementById('auth-page').style.display='none'; document.getElementById('nav-guest').style.display='none';
+            document.getElementById('nav-user').classList.remove('hidden');
+            document.querySelectorAll('.tutor-only').forEach(el=>el.style.display=user.role==='tutor'?'block':'none');
+            document.querySelectorAll('.parent-only').forEach(el=>el.style.display=user.role==='parent'?'block':'none');
+            showSection(user.role==='parent'?'parent-search':'job-board');
+        }
+
+        function showSection(id) {
+            document.querySelectorAll('.section-block').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(id === 'tutor-reg') loadMyTutorInfo();
+            if(id === 'job-board') loadJobs();
+            if(id === 'my-orders') loadMyJobs();
+            if(id === 'parent-search') searchTutors();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function logout() { await fetch('/api/logout'); location.reload(); }
+
+        // --- 数据渲染逻辑 ---
+        async function loadMyTutorInfo() {
+    const r = await fetch(`/api/get_my_tutor_info?t=${Date.now()}`);
+    const d = await r.json();
+
+    const submitBtn = document.getElementById('auth-btn-tutor'); // 假设你的保存按钮叫这个
+    const formTitle = document.querySelector('#tutor-reg h3');
+
+    if(d.name) {
+        // --- 逻辑：如果拿到了名字，说明已经发过了 ---
+        // 1. 自动填充所有输入框
+        document.getElementById('t-name').value = d.name;
+        // ... 其他字段 ...
+
+        // 2. 修改界面文字，消除“只能发一次”的疑惑
+        if (formTitle) formTitle.innerText = "管理/修改我的简历 📄";
+        if (submitBtn) submitBtn.innerText = "保存并更新简历";
+
+        // 3. 显示“同步成功”的小绿标
+        document.getElementById('tutor-status-tag').innerText = "已发布：资料已在云端";
+        document.getElementById('tutor-status-tag').classList.remove('hidden');
+    } else {
+        // --- 逻辑：如果没拿到数据，说明是新人 ---
+        if (formTitle) formTitle.innerText = "创建并入驻简历 🎓";
+        if (submitBtn) submitBtn.innerText = "立即同步并公开";
+    }
+}
+
+        async function saveTutor() {
+    // 1. 获取所有字段
+    const data = {
+        name: document.getElementById('t-name').value.trim(),
+        age: document.getElementById('t-age').value.trim(),
+        school: document.getElementById('t-school').value.trim(),
+        degree: document.getElementById('t-degree').value,
+        major: document.getElementById('t-major').value.trim(),
+        subject: document.getElementById('t-subject').value.trim(),
+        salary: document.getElementById('t-salary').value.trim(),
+        contact: document.getElementById('t-contact').value.trim(),
+        intro: document.getElementById('t-intro').value.trim()
+    };
+
+    // 2. 【核心修改】必填项校验逻辑
+    const fieldNames = {
+        name: "姓名", age: "年龄", school: "就读高校", major: "专业",
+        subject: "擅长科目", salary: "期望薪资", contact: "联系方式", intro: "自我介绍"
+    };
+
+    for (let key in fieldNames) {
+        if (!data[key]) {
+            alert(`请填写${fieldNames[key]}，每一项都是必填的哦！`);
+            // 自动聚焦到没填的那一项
+            document.getElementById(`t-${key}`).focus();
+            return; // 拦截，不继续执行发送
+        }
+    }
+
+    // 3. 校验通过后才执行发送请求
+    const res = await fetch('/api/register_tutor', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    });
+    const result = await res.json();
+    if(result.status === 'success') alert('简历更新成功！');
+}
+
+        async function saveJob() {
+    const data = {
+        id: document.getElementById('p-id').value,
+        child_age: document.getElementById('p-age').value,
+        grade: document.getElementById('p-grade').value,
+        subject: document.getElementById('p-subject').value,
+        region: document.getElementById('p-region').value,
+        contact: document.getElementById('p-contact').value,
+        situation: document.getElementById('p-situation').value,
+        lesson_time: document.getElementById('p-time').value
+    };
+
+    if(!data.subject || !data.contact) return alert("科目和联系方式是必填的哦！");
+
+    const res = await fetch('/api/save_job', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    });
+
+    if(res.ok) {
+        alert('✨ 需求已送达家教大厅！');
+        document.getElementById('p-id').value = ""; // 必须清空ID，防止下次打开还是修改模式
+        showSection('my-orders'); // 自动跳到“我的订单”
+    }
+}
+
+        function renderJob(j, actions) {
+    return `
+    <div class="bg-white p-8 rounded-[3rem] shadow-lg border-l-[12px] border-orange-400 animate-in hover:shadow-2xl transition-all">
+        <div class="flex justify-between items-start mb-4">
+            <h4 class="text-3xl font-black text-slate-800 tracking-tighter">${j.subject}</h4>
+            <span class="bg-slate-100 text-slate-600 px-4 py-1 rounded-full text-xs font-black">${j.grade}</span>
+        </div>
+        <div class="bg-indigo-50/50 p-4 rounded-2xl mb-6 flex items-center gap-3">
+            <span class="text-xl">⏰</span>
+            <p class="text-sm font-bold text-indigo-600">${j.time}</p>
+        </div>
+        <div class="bg-slate-50 p-6 rounded-[2rem] mb-6 text-sm text-slate-500 leading-relaxed italic border border-slate-100">
+            “ ${j.situation} ”
+        </div>
+        <div class="flex justify-between items-center">
+            <span class="text-[11px] font-black text-slate-400 uppercase tracking-widest">📍 ${j.region}</span>
+            <span class="text-xs font-black text-indigo-500 underline decoration-2 underline-offset-4 cursor-pointer">联系家长: ${j.contact}</span>
+        </div>
+        ${actions ? `<div class="flex gap-2 mt-8"><button onclick='editJob(${JSON.stringify(j)})' class="flex-1 bg-slate-900 text-white py-4 rounded-2xl font-bold">编辑</button><button onclick="deleteJob(${j.id})" class="px-8 border-2 border-red-100 text-red-400 rounded-2xl font-bold">下架</button></div>` : ''}
+    </div>`;
+}
+
+        async function loadMyJobs() { const r = await fetch(`/api/get_my_jobs?t=${Date.now()}`); const d = await r.json(); document.getElementById('my-job-list').innerHTML = d.map(j => renderJob(j, true)).join(''); }
+        async function loadJobs() { const r = await fetch(`/api/get_jobs?t=${Date.now()}`); const d = await r.json(); document.getElementById('job-list').innerHTML = d.map(j => renderJob(j, false)).join(''); }
+        function editJob(j) { document.getElementById('p-id').value = j.id; document.getElementById('p-age').value = j.age; document.getElementById('p-grade').value = j.grade; document.getElementById('p-subject').value = j.subject; document.getElementById('p-region').value = j.region; document.getElementById('p-contact').value = j.contact; document.getElementById('p-situation').value = j.situation; document.getElementById('p-time').value = j.time; showSection('parent-reg'); }
+        async function deleteJob(id) { if(confirm('确认删除？')){ await fetch('/api/delete_job', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id}) }); loadMyJobs(); } }
+
+       // --- 搜索并渲染“名师墙”教员资料 ---
+async function searchTutors() {
+    // 1. 获取输入框的搜索关键词（如果有的话）
+    const searchInput = document.getElementById('s-subject');
+    const subject = searchInput ? searchInput.value : "";
+
+    try {
+        // 2. 发起请求，增加时间戳 t= 强迫浏览器获取最新数据，防止修改姓名后不更新
+        const response = await fetch(`/api/search_tutors?subject=${subject}&t=${Date.now()}`);
+        const tutors = await response.json();
+
+        const resultsContainer = document.getElementById('tutor-results');
+
+        // 3. 如果没数据，显示提示
+        if (tutors.length === 0) {
+            resultsContainer.innerHTML = `
+                <div class="text-center py-20 text-slate-300 font-bold">
+                    暂时还没有老师入驻该科目，换个词试试？
+                </div>`;
+            return;
+        }
+
+        // 4. 循环渲染精美的“名师卡片”
+        resultsContainer.innerHTML = tutors.map(t => `
+            <div class="bg-white rounded-[3.5rem] shadow-2xl shadow-slate-200/50 overflow-hidden border border-slate-50 animate-in hover:scale-[1.01] transition-transform duration-500">
+
+                <!-- 卡片头部：背景深蓝，展示核心：姓名、薪资、学历 -->
+                <div class="bg-gradient-to-br from-indigo-600 to-blue-500 p-8 flex justify-between items-center text-white relative">
+                    <div class="absolute -right-6 -top-6 w-24 h-24 bg-white/10 rounded-full blur-2xl"></div>
+                    <div>
+                        <h4 class="text-4xl font-black tracking-tighter">${t.name}</h4>
+                        <p class="text-sm font-bold opacity-80 mt-1">${t.degree} · ${t.age}岁</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[10px] font-black opacity-60 uppercase tracking-widest">期望报酬</p>
+                        <p class="text-3xl font-black italic">¥${t.salary}</p>
+                    </div>
+                </div>
+
+                <!-- 卡片主体：展示细节 -->
+                <div class="p-10">
+                    <!-- 学校与专业标签 -->
+                    <div class="flex gap-3 mb-6">
+                        <span class="bg-indigo-50 text-indigo-600 px-5 py-1.5 rounded-2xl text-[11px] font-black underline decoration-indigo-200 underline-offset-4">
+                            🎓 ${t.school}
+                        </span>
+                        <span class="bg-slate-50 text-slate-500 px-5 py-1.5 rounded-2xl text-[11px] font-black">
+                            📖 ${t.major}
+                        </span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <p class="text-slate-800 text-sm font-bold">
+                            <span class="text-indigo-400">擅长科目:</span> ${t.subject}
+                        </p>
+
+                        <!-- 自我介绍框 -->
+                        <div class="bg-slate-50/50 p-8 rounded-[2.5rem] text-sm text-slate-500 italic border-l-8 border-indigo-200 leading-relaxed relative">
+                            <span class="absolute top-4 left-4 text-4xl text-indigo-100 font-serif">“</span>
+                            <span class="relative z-10">${t.intro}</span>
+                        </div>
+                    </div>
+
+                    <!-- 底部联系区：绿色高亮 -->
+                    <div class="mt-8 bg-green-50/80 p-5 rounded-[2rem] flex justify-between items-center border border-green-100 shadow-inner">
+                        <div class="flex flex-col">
+                            <span class="text-[10px] text-green-500 font-black uppercase tracking-widest">微信 / 电话</span>
+                            <span class="text-green-700 font-black text-lg">${t.contact}</span>
+                        </div>
+                        <button class="bg-green-600 text-white px-8 py-3 rounded-2xl font-black text-sm shadow-xl shadow-green-100 active:scale-95 transition-all">
+                            立即约课
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `).join(''); // join('') 是为了去掉数组自带的逗号
+
+    } catch (error) {
+        console.error("加载教员数据失败:", error);
+        document.getElementById('tutor-results').innerHTML = `<p class="text-red-400 text-center">数据加载失败，请检查网络</p>`;
+    }
+}
+    </script>
+</body>
+</html>
